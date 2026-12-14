@@ -4542,6 +4542,12 @@ function renderContent() {
 }
 
 /* ========== COUNT ========== */
+function inputValues(selector){return Array.from(document.querySelectorAll('#content '+selector.split(',').join(',#content ')),el=>el.value);}
+function checkFields(fields){
+  const left=fields.filter(v=>v==null||String(v).trim()==='').length;
+  if(left||!fields.length){alert('未解答があと'+left+'件あります。すべて解答してから採点してください。');return false;}
+  return true;
+}
 function buildCount(d) {
   cVals = {}; cSelBlank = null;
   let rows = '';
@@ -4591,7 +4597,11 @@ function buildCount(d) {
         cSelBlank = null;
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.answers.map((_,i)=>cVals[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.answers.forEach((a, i) => {
         const b = document.querySelector('.blank[data-idx="' + i + '"]');
@@ -4651,7 +4661,11 @@ function buildSplit(d) {
         else { splitSel[idx].add(pos); el.classList.add('on'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((x,i)=>splitSel[i].size||!x.cuts.length||null))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let ok = 0, total = 0;
       d.items.forEach((item, idx) => {
         const correct = new Set(item.cuts);
@@ -4742,7 +4756,11 @@ function buildShugo(d) {
         }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.flatMap((_,i)=>[shugoSel[i].s,shugoSel[i].j]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const sel = shugoSel[idx];
@@ -4807,7 +4825,11 @@ function buildModify(d) {
         else { modSel[idx].add(pi); el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((x,i)=>modSel[i].size||!x.answers.length||null))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const correct = new Set(item.answers);
@@ -4911,7 +4933,11 @@ function buildTsukiMei(d) {
         else { tmSel[key] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(qMonths.map(m=>tmSel[m.qKey]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       qMonths.forEach(m => {
         const user = tmSel[m.qKey];
@@ -4991,7 +5017,11 @@ function buildWakaMatch(d) {
         else { wmSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>wmSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = wmSel[idx];
@@ -5097,7 +5127,11 @@ function buildWakaReading(d) {
         else { wrSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>wrSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = wrSel[idx];
@@ -5176,7 +5210,11 @@ function buildKigoSeason(d) {
       });
     });
 
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields([...inputValues('.kigo-inp'),...d.items.map((_,i)=>ksSel[i])])){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0, total = 0;
       d.items.forEach((item, idx) => {
         // 季語採点（部分一致OK）
@@ -5282,7 +5320,11 @@ function buildIroha(d) {
         else { iroSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>iroSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = iroSel[idx];
@@ -5357,7 +5399,11 @@ function buildHyakuninAB(d) {
         else { abSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>abSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = abSel[idx];
@@ -5439,7 +5485,11 @@ function buildHyakuninSeason(d) {
         else { ssSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>ssSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = ssSel[idx];
@@ -5596,7 +5646,11 @@ function buildBunpou(d) {
       });
     });
 
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields([...inputValues('.bp-kana'),...d.parts.flatMap((p,i)=>p.type==='choice'?[bpSel[i]]:p.type==='shugo5'?p.items.map((_,j)=>shugoSel5[i+'-'+j]):[])])){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0, total = 0;
 
       // 仮名遣い採点
@@ -5719,7 +5773,11 @@ function buildJikoku(d) {
         else { jkSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>jkSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = jkSel[idx];
@@ -5799,7 +5857,11 @@ function buildKotenKana(d) {
     </div>`;
 
   setTimeout(() => {
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(inputValues('.kana-inp,.senryu-inp'))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0, total = d.part1.items.length + d.part2.items.length;
 
       d.part1.items.forEach((item, idx) => {
@@ -5876,7 +5938,11 @@ function buildKatsuyou(d) {
     <div class="ans-wrap" id="ans-wrap"><div class="ans-box">${ansRows}</div></div>`;
 
   setTimeout(() => {
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(inputValues('.kats-input'))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0, total = 0;
       d.verbs.forEach((verb, vi) => {
         verb.rows.forEach((row, ri) => {
@@ -5951,7 +6017,11 @@ function buildFillIn(d) {
       });
     });
 
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(inputValues('.fi-char'))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const inputs = document.querySelectorAll(`.fi-char[data-idx="${idx}"]`);
@@ -6019,7 +6089,11 @@ function buildSentSel(d) {
         else { ssSel.add(idx); el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields([ssSel.size||null])){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       const correct = new Set(correctIdx);
       const all = new Set([...correct, ...ssSel]);
@@ -6090,7 +6164,11 @@ function buildSentPos(d) {
         else { spSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>spSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = spSel[idx];
@@ -6166,7 +6244,11 @@ function buildMultiBlanks(d) {
       });
     });
 
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.questions.map((_,i)=>mbSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.questions.forEach((q, idx) => {
         const user = mbSel[idx];
@@ -6266,7 +6348,11 @@ function buildBlanks7(d) {
         b7Sel = null;
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.blanks.map(k=>b7Vals[k]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.blanks.forEach(k => {
         const b = document.querySelector(`.b7-blank[data-key="${k}"]`);
@@ -6335,7 +6421,11 @@ function buildHinshu3(d) {
         else { h3Sel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>h3Sel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = h3Sel[idx];
@@ -6414,7 +6504,11 @@ function buildLitSel(d) {
       });
     });
 
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>litSel[i].size||null))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const correct = new Set(item.answers);
@@ -6513,7 +6607,11 @@ function buildWordSel(d) {
     });
 
     // scoring
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields([...Object.values(sel.p1),...Object.values(sel.p2)].map(x=>x.size||null))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
 
       function scorePart(part, partKey) {
@@ -6624,7 +6722,11 @@ function buildFillSelect(d) {
         fsSelBlank = null;
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.answers.map((_,i)=>fsVals[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.answers.forEach((ans, i) => {
         const b = document.querySelector(`.fs-blank[data-idx="${i}"]`);
@@ -6699,7 +6801,11 @@ function buildChoose(d) {
       });
     });
 
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>chooseSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = chooseSel[idx];
@@ -6791,7 +6897,11 @@ function buildRelType(d) {
         else { relSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>relSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = relSel[idx];
@@ -6934,7 +7044,11 @@ function buildLangUnit(d) {
     });
 
     // --- 採点 ---
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields([p1Sel,p2CountSel,p2CutSel.size||null])){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0, total = 2;
 
       // 問題1採点
@@ -7036,7 +7150,11 @@ function buildModRev(d) {
       });
     });
 
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>modRevSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = modRevSel[idx];
@@ -7123,7 +7241,11 @@ function buildKojiMatch(d) {
         else { kojiSel[idx] = val; el.classList.add('sel'); }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>kojiSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = kojiSel[idx];
@@ -7210,7 +7332,11 @@ function buildKojiFill(d) {
         }
       });
     });
-    document.getElementById('chk-btn').addEventListener('click', () => {
+    document.getElementById('chk-btn').addEventListener('click', (ev) => {
+      const button=ev.currentTarget;
+      delete button.dataset.attemptReady;
+      if(!checkFields(d.items.map((_,i)=>kojiFillSel[i]))){ev.stopPropagation();return;}
+      button.dataset.attemptReady='yes';
       let sc = 0;
       d.items.forEach((item, idx) => {
         const user = kojiFillSel[idx];
@@ -7234,11 +7360,7 @@ function buildKojiFill(d) {
       document.getElementById('score-area').innerHTML =
         `<div class="score-box">${msg}　<strong>${sc} / ${d.items.length}</strong> 問正解（${pct}点）</div>`;
     });
-if (window.sendLearningRecord) {
-    // d.title は単元名、pct は点数（％）として記録します
-    window.sendLearningRecord(d.title, '採点結果:' + pct + '%');
-  }
-    document.getElementById('tog-btn').addEventListener('click', function() {
+document.getElementById('tog-btn').addEventListener('click', function() {
       const w = document.getElementById('ans-wrap');
       const open = w.classList.toggle('open');
       this.textContent = open ? '▼ 解答・解説を閉じる' : '▶ 解答・解説を見る';
@@ -7253,7 +7375,7 @@ renderContent();
 </script>
 
 
-<script type="module" src="./mystudy.js"></script>
+<script type="module" src="./mystudy.js?v=17"></script>
 </body>
 </html>
 </body>

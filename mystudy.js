@@ -64,30 +64,25 @@ window.sendResultToFirebase = async function(passedSubjectName, unitName, correc
     });
     lock.remove();
     alert(`【記録完了】${unitName}（${correct}/${total}問正解）を保存しました！`);
+    return true;
   } catch (e) {
     console.error("保存失敗:", e);
     lock.remove();
     alert("⚠️ 保存に失敗しました。電波の良い場所で再度お試しください。");
+    return false;
   }
 };
 
-// ③ 国語用：採点ボタン（chk-btn）のクリック自動検知
-document.addEventListener('click', (e) => {
-  if (e.target && e.target.id === 'chk-btn') {
-    setTimeout(() => {
-      const scoreArea = document.getElementById('score-area');
-      if (scoreArea && scoreArea.textContent) {
-        const match = scoreArea.textContent.match(/([0-9]+)\s*\/\s*([0-9]+)/);
-        if (match && typeof TOPICS !== 'undefined' && typeof curTab !== 'undefined' && typeof curTopic !== 'undefined' && typeof curProb !== 'undefined' && curProb !== null) {
-          const correct = parseInt(match[1], 10);
-          const total = parseInt(match[2], 10);
-          const topicName = TOPICS[curTab][curTopic].name;
-          const probTitle = TOPICS[curTab][curTopic].probs[curProb].title;
-          const unitName = `${topicName} - ${probTitle}`;
-          
-          window.sendResultToFirebase("国語", unitName, correct, total);
-        }
-      }
-    }, 100);
-  }
+// 同じ問題画面で再採点しても初回の完了だけを送信する。
+document.addEventListener('click',async e=>{
+  const btn=e.target.closest('#chk-btn');
+  if(!btn||btn.dataset.attemptReady!=='yes'||btn.dataset.saving||curProb==null)return;
+  const score=document.querySelector('#score-area .score-box strong')?.textContent.match(/([0-9]+)\s*\/\s*([0-9]+)/);
+  if(!score||!Number(score[2]))return;
+  const topic=TOPICS[curTab][curTopic];
+  const unit=topic.name+' - '+topic.probs[curProb].title;
+  btn.dataset.saving='yes';
+  if(await window.sendResultToFirebase('国語',unit,Number(score[1]),Number(score[2]))){
+    btn.textContent='再採点する（記録済み）';
+  }else delete btn.dataset.saving;
 });
